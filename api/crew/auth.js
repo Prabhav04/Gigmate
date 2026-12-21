@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { getAdminAuth, getAdminDb } from '../_lib/firebaseAdmin.js';
+import { createFirebaseCustomToken, getFirestoreDoc } from '../_lib/firebaseAdmin.js';
 
 function parseBody(req) {
   if (!req.body) return {};
@@ -29,14 +29,11 @@ export default async function handler(req, res) {
   }
 
   try {
-    const adminDb = getAdminDb();
-    const passSnap = await adminDb.collection('crewPasses').doc(token).get();
+    const passData = await getFirestoreDoc('crewPasses', token);
 
-    if (!passSnap.exists) {
+    if (!passData) {
       return res.status(404).json({ error: 'Crew pass not found.', status: 'invalid' });
     }
-
-    const passData = passSnap.data() || {};
 
     if (passData.revoked) {
       return res.status(403).json({ error: 'Crew pass has been revoked.', status: 'revoked' });
@@ -56,8 +53,7 @@ export default async function handler(req, res) {
     }
 
     const uid = `crew_${crypto.randomUUID()}`;
-    const adminAuth = getAdminAuth();
-    const customToken = await adminAuth.createCustomToken(uid, {
+    const customToken = createFirebaseCustomToken(uid, {
       crewAccess: true,
       crewSessionId: passData.sessionId,
       crewToken: token,

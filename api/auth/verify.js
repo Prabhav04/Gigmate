@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { getAdminAuth } from '../_lib/firebaseAdmin.js';
+import { createFirebaseCustomToken } from '../_lib/firebaseAdmin.js';
 
 function sha256(value) {
   return crypto.createHash('sha256').update(value, 'utf8').digest();
@@ -72,8 +72,7 @@ export default async function handler(req, res) {
     const tokenVersion = Number(process.env.TOKEN_VERSION || 1);
 
     const uid = `band_${crypto.randomUUID()}`;
-    const adminAuth = getAdminAuth();
-    const customToken = await adminAuth.createCustomToken(uid, {
+    const customToken = createFirebaseCustomToken(uid, {
       bandAccess: true,
       accessExpiresAt: expiresAt,
       tokenVersion: Number.isFinite(tokenVersion) ? tokenVersion : 1,
