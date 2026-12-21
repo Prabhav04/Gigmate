@@ -46,7 +46,7 @@ export default async function handler(req, res) {
   const rawTokens = process.env.BAND_ACCESS_TOKENS || '';
   const configuredTokens = rawTokens
     .split(',')
-    .map((t) => t.trim())
+    .map((t) => t.trim().replace(/^(['"])(.*)\1$/, '$2').trim())
     .filter(Boolean);
 
   if (configuredTokens.length === 0) {

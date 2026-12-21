@@ -120,13 +120,22 @@ export function AuthProvider({ children }) {
       body: JSON.stringify({ token: trimmed }),
     });
 
-    const data = await response.json().catch(() => ({}));
+    const contentType = response.headers.get('content-type') || '';
+    const isJson = contentType.includes('application/json');
+    const data = isJson ? await response.json().catch(() => ({})) : {};
+
     if (!response.ok) {
-      throw new Error(data.error || 'Invalid access token.');
+      if (data.error) {
+        throw new Error(data.error);
+      }
+      if (response.status === 404) {
+        throw new Error('Auth API (/api/auth/verify) not found. Use "vercel dev" locally or check your Vercel deployment.');
+      }
+      throw new Error(`Authentication server error (HTTP ${response.status}).`);
     }
 
-    if (!data.customToken) {
-      throw new Error('Authentication server did not return a session token.');
+    if (!isJson || !data.customToken) {
+      throw new Error('Auth API did not return a valid session token. Use "vercel dev" locally instead of "npm run dev".');
     }
 
     setExpiredReason(null);
