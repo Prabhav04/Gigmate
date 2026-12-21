@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Band members authenticated via /api/auth/verify (common token, 3-day expiry claim)
+    function hasBandAccess() {
+      return request.auth != null
+        && request.auth.token.bandAccess == true
+        && request.time.toMillis() < request.auth.token.accessExpiresAt;
+    }
+
+    // Read-only live crew pass validated via /api/crew/auth
+    function hasCrewPassAccess(token) {
+      return request.auth != null
+        && request.auth.token.crewAccess == true
+        && request.auth.token.crewToken == token
+        && request.time.toMillis() < request.auth.token.accessExpiresAt;
+    }
+
+    function isCrewPassStillActive(token) {
+      let passPath = /databases/$(database)/documents/crewPasses/$(token);
+      return exists(passPath)
+        && get(passPath).data.revoked == false
+        && request.time.toMillis() < get(passPath).data.expiresAt;
+    }
+
+    // Crew can watch live song order & cues ONLY for their assigned session
+    // while the pass exists, is not revoked, and has not expired.
+    function hasCrewSessionAccess(sessionId) {
+      return request.auth != null
+        && request.auth.token.crewAccess == true
+        && request.auth.token.crewSessionId == sessionId
+        && request.time.toMillis() < request.auth.token.accessExpiresAt
+        && isCrewPassStillActive(request.auth.token.crewToken);
+    }
+
+    match /sessions/{sessionId} {
+      allow get: if hasBandAccess() || hasCrewSessionAccess(sessionId);
+      allow list, create, update, delete: if hasBandAccess();
+
+      // Live setlist order, active song, BPM, lighting & VJ cues
+      match /songs/{songId} {
+        allow read: if hasBandAccess() || hasCrewSessionAccess(sessionId);
+        allow write: if hasBandAccess();
+      }
+
+      // Band-only subcollections (never accessible to crew passes)
+      match /library/{libId} {
+        allow read, write: if hasBandAccess();
+      }
+      match /roles/{roleId} {
+        allow read, write: if hasBandAccess();
+      }
+    }
+
+    match /sandbox/{songId} {
+      allow read, write: if hasBandAccess();
+    }
+
+    match /experimental_sessions/{sessionId} {
+      allow read, write: if hasBandAccess();
+      match /songs/{songId} {
+        allow read, write: if hasBandAccess();
+      }
+    }
+
+    match /crewPasses/{token} {
+      // Crew can read only their own pass doc to detect live revocation
+      allow get: if hasBandAccess() || hasCrewPassAccess(token);
+      allow list, create, update, delete: if hasBandAccess();
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

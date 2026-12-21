@@ -536,6 +536,8 @@ export const useSession = (sessionId, role, sessionName) => {
         lyrics: '',
         intro: '',
         cues: [],
+        lightingCues: '',
+        videoCues: '',
         category: 'Slow Acoustic',
         isActive: false,
         order: songs.length
@@ -873,6 +875,8 @@ export const useSession = (sessionId, role, sessionName) => {
           intro: songIntro,
           category: libSong.category || 'Slow Acoustic',
           cues: libSong.cues || [],
+          lightingCues: libSong.lightingCues || '',
+          videoCues: libSong.videoCues || '',
           isActive: false,
           order: songs.length
       };

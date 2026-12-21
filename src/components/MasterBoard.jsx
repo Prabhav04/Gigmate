@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { Reorder, useDragControls, AnimatePresence, motion } from 'framer-motion';
-import { GripVertical, Play, Circle, Plus, Trash2, ListOrdered, X, BookOpen, Lightbulb, Sliders, ChevronDown, ChevronUp } from 'lucide-react';
+import { GripVertical, Play, Circle, Plus, Trash2, ListOrdered, X, BookOpen, Lightbulb, Sliders, ChevronDown, ChevronUp, Sparkles, Tv } from 'lucide-react';
 import Metronome from './Metronome';
 import { DebouncedInput, DebouncedTextarea } from './DebouncedInputs';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
@@ -8,10 +8,11 @@ import ConfirmDeleteModal from './ConfirmDeleteModal';
 // ─── Framer-Motion item for the FULL edit view ───────────────────────────────
 const SortableSongItem = ({ song, index, onUpdateSong, onToggleActive, onDeleteSong, onDeleteRequest, canReorder = true, isNewlyAdded = false }) => {
     const dragControls = useDragControls();
+    const [showCues, setShowCues] = useState(false);
 
     const content = (
         <div className="flex items-start gap-2 md:gap-4">
-            <div className="flex-1 space-y-2 md:space-y-6 min-w-0">
+            <div className="flex-1 space-y-2 md:space-y-4 min-w-0">
                 <div className="flex gap-2">
                     <div className="pt-1.5 md:pt-2 text-slate-500 font-mono text-base md:text-lg font-bold shrink-0">#{index + 1}</div>
                     <DebouncedInput
@@ -60,8 +61,65 @@ const SortableSongItem = ({ song, index, onUpdateSong, onToggleActive, onDeleteS
                     value={song.notes}
                     onChange={(value) => onUpdateSong(song.id, 'notes', value)}
                     placeholder="Specific notes..."
-                    className="w-full h-[200px] bg-slate-900/50 rounded p-1.5 md:p-2 text-slate-300 min-h-[60px] md:min-h-[80px] focus:outline-none focus:ring-1 focus:ring-primary text-sm md:text-lg resize-y custom-scrollbar"
+                    className="w-full h-[140px] bg-slate-900/50 rounded p-1.5 md:p-2 text-slate-300 min-h-[60px] md:min-h-[80px] focus:outline-none focus:ring-1 focus:ring-primary text-sm md:text-base resize-y custom-scrollbar"
                 />
+
+                {/* Light & VJ Cues Drawer */}
+                <div className="pt-0.5">
+                    <button
+                        type="button"
+                        onClick={() => setShowCues(!showCues)}
+                        className={`flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${
+                            showCues
+                                ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
+                                : (song.lightingCues || song.videoCues)
+                                ? 'bg-slate-900 border-amber-500/30 text-amber-300/90 hover:bg-slate-800'
+                                : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                        }`}
+                        title="Edit Lighting & Video Jockey instructions for this song"
+                    >
+                        <Sparkles size={13} className="text-amber-400" />
+                        <span>Light &amp; VJ Cues</span>
+                        {(song.lightingCues || song.videoCues) && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(245,158,11,0.8)]" />
+                        )}
+                        {showCues ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                    </button>
+
+                    {showCues && (
+                        <div className="mt-2.5 p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3 animate-fade-in">
+                            <div>
+                                <div className="flex items-center justify-between mb-1">
+                                    <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400">
+                                        <Lightbulb size={12} /> Lighting Tech Instructions
+                                    </label>
+                                    <span className="text-[10px] text-slate-500">Colors, strobes, wash, blackouts</span>
+                                </div>
+                                <DebouncedTextarea
+                                    value={song.lightingCues || ''}
+                                    onChange={(value) => onUpdateSong(song.id, 'lightingCues', value)}
+                                    placeholder="e.g. Verse: Warm Amber Wash | Chorus: Blue Movers & Rapid Strobes | Outro: Slow Blackout"
+                                    className="w-full bg-slate-900/90 border border-amber-500/20 focus:border-amber-400 rounded-lg p-2 text-slate-200 text-xs md:text-sm resize-y custom-scrollbar min-h-[55px] focus:outline-none"
+                                />
+                            </div>
+
+                            <div>
+                                <div className="flex items-center justify-between mb-1">
+                                    <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+                                        <Tv size={12} /> Video Jockey (VJ) Instructions
+                                    </label>
+                                    <span className="text-[10px] text-slate-500">Visualizer clips, graphics, camera feed</span>
+                                </div>
+                                <DebouncedTextarea
+                                    value={song.videoCues || ''}
+                                    onChange={(value) => onUpdateSong(song.id, 'videoCues', value)}
+                                    placeholder="e.g. Visualizer Clip #04 (Neon Waves) | Drop: Glitch Strobe FX | Bridge: Live Cam Feed"
+                                    className="w-full bg-slate-900/90 border border-cyan-500/20 focus:border-cyan-400 rounded-lg p-2 text-slate-200 text-xs md:text-sm resize-y custom-scrollbar min-h-[55px] focus:outline-none"
+                                />
+                            </div>
+                        </div>
+                    )}
+                </div>
             </div>
         </div>
     );

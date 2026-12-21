@@ -5,6 +5,7 @@ import { STUDIOS } from '../constants/studios';
 import { db } from '../lib/firebase';
 import { collection, getDocs, query, orderBy, deleteDoc, doc, updateDoc } from 'firebase/firestore';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal';
+import AccessBadge from '../components/AccessBadge';
 
 // Converts a human name to a URL-safe slug with a short random suffix
 const generateSetlistId = (name) => {
@@ -359,7 +360,11 @@ const LandingPage = () => {
                 />
             )}
 
-            <div className="min-h-[90vh] flex flex-col items-center justify-start pt-10 md:pt-20 space-y-12 pb-10">
+            <div className="min-h-[90vh] flex flex-col items-center justify-start pt-10 md:pt-20 space-y-12 pb-10 relative">
+                {/* ── Device Access Badge + Lock ───────────────────────── */}
+                <div className="w-full max-w-5xl px-4 flex justify-end -mb-8">
+                    <AccessBadge />
+                </div>
 
                 {/* ── Hero Logo + tagline ──────────────────────────────── */}
                 <div className="flex flex-col space-y-4 animate-fade-in-up text-center items-center">

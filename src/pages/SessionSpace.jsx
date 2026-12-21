@@ -6,9 +6,11 @@ import PlayerBoard from '../components/PlayerBoard';
 import SongLibrary from '../components/SongLibrary';
 import SandboxDrawer from '../components/SandboxDrawer';
 import { useSession } from '../hooks/useSession';
-import { Share2, ArrowLeft, Maximize } from 'lucide-react';
+import { Share2, ArrowLeft, Maximize, Sparkles } from 'lucide-react';
 import PerformanceMode from '../components/PerformanceMode';
 import { useStageMode } from '../hooks/useStageMode.jsx';
+import CrewPassModal from '../components/CrewPassModal';
+import AccessBadge from '../components/AccessBadge';
 
 const SessionSpace = () => {
     const { sessionId } = useParams();
@@ -20,6 +22,7 @@ const SessionSpace = () => {
     const [isPerformanceMode, setIsPerformanceMode] = useState(false);
     const [showLibrary, setShowLibrary] = useState(false);
     const [showSandbox, setShowSandbox] = useState(false);
+    const [showCrewModal, setShowCrewModal] = useState(false);
     const { stageMode, toggleStageMode } = useStageMode();
 
     const {
@@ -117,10 +120,19 @@ const SessionSpace = () => {
 
                     <button
                         onClick={copyInvite}
-                        className="p-1.5 md:p-2 bg-primary hover:bg-primary-hover rounded-lg text-white transition-all hover:scale-105 shadow-lg shadow-primary/25"
-                        title="Copy Invite Link"
+                        className="p-1.5 md:p-2 bg-primary hover:bg-primary-hover rounded-lg text-white transition-all hover:scale-105 shadow-lg shadow-primary/25 cursor-pointer"
+                        title="Copy Band Invite Link"
                     >
                         <Share2 size={16} className="md:w-5 md:h-5" />
+                    </button>
+
+                    <button
+                        onClick={() => setShowCrewModal(true)}
+                        className="p-1.5 md:p-2 bg-gradient-to-r from-amber-500/20 to-cyan-500/20 hover:from-amber-500/30 hover:to-cyan-500/30 border border-amber-500/30 hover:border-amber-400/50 rounded-lg text-amber-300 transition-all hover:scale-105 shadow-lg shadow-amber-500/10 cursor-pointer flex items-center gap-1.5"
+                        title="Share 1-Day Light & VJ Crew Pass"
+                    >
+                        <Sparkles size={16} className="md:w-5 md:h-5 text-amber-400" />
+                        <span className="hidden lg:inline text-xs font-bold text-amber-300">Crew Pass</span>
                     </button>
 
                     <button
@@ -141,6 +153,8 @@ const SessionSpace = () => {
                     >
                         <Maximize size={16} className={`md:w-5 md:h-5 ${stageMode ? 'text-white' : 'text-black'}`} />
                     </button>
+
+                    <AccessBadge compact={true} />
                 </div>
             </header>
 
@@ -219,8 +233,16 @@ const SessionSpace = () => {
                 songs={songs}
                 onAddSandboxSong={addSandboxSong}
                 onUpdateSandboxSong={updateSandboxSong}
-                onDeleteSandboxSong={deleteSandboxSong}
+                deleteSandboxSong={deleteSandboxSong}
                 onAddSongToSetlist={addSongToSetlist}
+            />
+
+            {/* Crew Pass Modal */}
+            <CrewPassModal
+                isOpen={showCrewModal}
+                onClose={() => setShowCrewModal(false)}
+                sessionId={sessionId}
+                sessionName={sessionName || sessionId}
             />
         </div>
     );
